@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Animal Nutrition: Feed Formulator</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light dark;
+--bg:#F5F7F2;--card:#FFFFFF;--ink:#1D2A22;--mute:#44554A;--line:#B9C6BA;--brand:#2B6B3E;--brandink:#FFFFFF;--gold:#C48F0C;--ok:#17612E;--warn:#8A5200;--bad:#9B2626;--okbg:#E2F1E5;--warnbg:#FBEFD6;--badbg:#F8E1E1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121A15;--card:#1B261F;--ink:#E8EFE9;--mute:#A9BAAE;--line:#44584B;--brand:#7CC48F;--brandink:#0E1A12;--gold:#E0B84A;--ok:#86D69D;--warn:#EDBB63;--bad:#F29A9A;--okbg:#1B3524;--warnbg:#3A2E14;--badbg:#3F1F1F}}
+:root[data-theme="dark"]{--bg:#121A15;--card:#1B261F;--ink:#E8EFE9;--mute:#A9BAAE;--line:#44584B;--brand:#7CC48F;--brandink:#0E1A12;--gold:#E0B84A;--ok:#86D69D;--warn:#EDBB63;--bad:#F29A9A;--okbg:#1B3524;--warnbg:#3A2E14;--badbg:#3F1F1F}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 "Atkinson Hyperlegible",system-ui,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:72rem;margin:0 auto;padding:0 1rem}
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:var(--bg);padding:.75rem 1rem;z-index:5}
+.skip:focus{left:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+header .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center;justify-content:space-between;padding-top:1rem;padding-bottom:1rem}
+.brand{font-weight:700;margin:0;font-size:1.1rem}
+nav{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;align-items:center}
+a{color:var(--brand);font-weight:700}
+button,select,input{font:inherit;color:inherit}
+button{min-height:2.75rem;padding:.55rem 1rem;border-radius:.4rem;border:2px solid var(--brand);background:var(--brand);color:var(--brandink);font-weight:700;cursor:pointer}
+button.alt{background:transparent;color:var(--brand)}
+.hero{padding:2.5rem 0 1.5rem;border-left:.5rem solid var(--gold);padding-left:1rem;margin-top:1rem}
+h1{font-size:clamp(2.1rem,6.5vw,3.8rem);line-height:1.05;margin:0 0 1rem;max-width:18ch}
+h2{font-size:1.6rem;margin:2.5rem 0 .75rem}
+h3{margin:0 0 .5rem;font-size:1.2rem}
+.lead{font-size:1.15rem;max-width:60ch;margin:0 0 1rem}
+.greet{background:var(--card);border:2px solid var(--line);border-radius:.5rem;padding:.75rem 1rem;max-width:60ch}
+.ctl{display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:flex-end;margin-bottom:1rem}
+fieldset{border:0;margin:0;padding:0}
+legend,label.l{font-weight:700;display:block;margin-bottom:.25rem;padding:0}
+fieldset label{display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;margin-right:1rem}
+input[type=radio]{width:1.4rem;height:1.4rem;accent-color:var(--brand)}
+select,input[type=number]{min-height:2.75rem;border:2px solid var(--line);border-radius:.4rem;background:var(--card);padding:.4rem .6rem}
+input[type=number]{width:6.5rem;text-align:right}
+.btns{display:flex;gap:.5rem;flex-wrap:wrap}
+.note{color:var(--mute);margin:.25rem 0 1rem;max-width:70ch}
+.grid{display:grid;gap:1.5rem}
+@media(min-width:60rem){.grid{grid-template-columns:1.2fr 1fr}.res{position:sticky;top:calc(env(safe-area-inset-top,0px) + 1rem);align-self:start}}
+.scroll{overflow-x:auto;background:var(--card);border:2px solid var(--line);border-radius:.5rem}
+table{border-collapse:collapse;width:100%}
+caption{text-align:left;font-weight:700;padding:.75rem}
+th,td{padding:.35rem .75rem;border-top:1px solid var(--line);text-align:left;vertical-align:middle}
+td.n,th.n{text-align:right}
+thead th{background:var(--bg)}
+tbody th{font-weight:400}
+.res{background:var(--card);border:2px solid var(--line);border-radius:.5rem;padding:1rem}
+.sum{font-weight:700;font-size:1.1rem;margin:0 0 .75rem}
+.kpi{display:flex;gap:1.5rem;flex-wrap:wrap;margin:0 0 1rem}
+.kpi div{min-width:7rem}
+.kpi dt{color:var(--mute);font-size:.9rem}
+.kpi dd{margin:0;font-size:1.5rem;font-weight:700}
+.pill{display:inline-block;border:1px solid currentColor;border-radius:2rem;padding:.05rem .6rem;font-weight:700;font-size:.9rem;white-space:nowrap}
+.ok{background:var(--okbg);color:var(--ok)}.warn{background:var(--warnbg);color:var(--warn)}.bad{background:var(--badbg);color:var(--bad)}
+dl.info{display:grid;grid-template-columns:max-content 1fr;gap:.4rem 1.25rem;background:var(--card);border:2px solid var(--line);border-radius:.5rem;padding:1rem;margin:1rem 0}
+dl.info dt{font-weight:700}dl.info dd{margin:0}
+footer{margin:3rem 0 2rem;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#tool">Skip to the formulator</a>
+<header><div class="wrap">
+<p class="brand">Animal Nutrition</p>
+<nav aria-label="Page sections"><a href="#tool">Formulator</a><a href="#visit">Your visit</a><button id="big" type="button" class="alt" aria-pressed="false">Larger text</button></nav>
+</div></header>
+<main class="wrap">
+<section class="hero" aria-labelledby="h1">
+<h1 id="h1">Balance the ration. Meet the requirement.</h1>
+<p class="lead">Pick an animal and a stage, then type the kilograms of each ingredient in a 100 kg batch. Every nutrient is checked against the requirement as you type.</p>
+<p class="greet" id="greet"></p>
+</section>
+
+<section id="tool" aria-labelledby="h2">
+<h2 id="h2">Feed formulator</h2>
+<div class="ctl">
+<fieldset><legend>Animal</legend>
+<label><input type="radio" name="sp" value="swine" checked> Swine</label>
+<label><input type="radio" name="sp" value="broiler"> Broiler</label></fieldset>
+<div><label class="l" for="stage">Stage</label><select id="stage"></select></div>
+<div class="btns"><button type="button" id="sample">Load sample ration</button><button type="button" class="alt" id="clear">Clear amounts</button></div>
+</div>
+<p class="note" id="src"></p>
+<div class="grid">
+<div class="scroll" role="region" aria-label="Ingredient table" tabindex="0">
+<table><caption>Ingredients in a 100 kg batch</caption>
+<thead><tr><th scope="col">Ingredient</th><th scope="col" class="n">₱ per kg</th><th scope="col" class="n">kg in batch</th></tr></thead>
+<tbody id="tb"></tbody></table></div>
+<aside class="res" aria-labelledby="h3">
+<h3 id="h3">Result</h3>
+<p class="sum" id="sum" role="status" aria-live="polite"></p>
+<dl class="kpi"><div><dt>Batch total</dt><dd id="tot">0 kg</dd></div><div><dt>Cost per kg</dt><dd id="cpk">₱0.00</dd></div><div><dt>Batch cost</dt><dd id="bc">₱0.00</dd></div></dl>
+<div class="scroll"><table><caption>Nutrients per 100 kg of mix</caption>
+<thead><tr><th scope="col">Nutrient</th><th scope="col" class="n">Yours</th><th scope="col" class="n">Needed</th><th scope="col">Status</th></tr></thead>
+<tbody id="nt"></tbody></table></div>
+</aside>
+</div>
+</section>
+
+<section id="visit" aria-labelledby="h4">
+<h2 id="h4">Your visit</h2>
+<p class="note">This page reads only what your browser shares, with no name or account. Visitors with contributor access also have these details saved, without a name, in the owner’s visit log.</p>
+<dl class="info" id="info"></dl>
+</section>
+
+<section id="owner" aria-labelledby="h5" hidden>
+<h2 id="h5">Visit log</h2>
+<p class="note">This panel appears only on the owner’s view. Your own visits are counted too.</p>
+<dl class="info" id="osum"></dl>
+<div class="scroll" role="region" aria-label="Recent visits" tabindex="0"><table>
+<thead><tr><th scope="col">When</th><th scope="col">Device</th><th scope="col">Browser</th><th scope="col">System</th><th scope="col">Language</th><th scope="col">Time zone</th></tr></thead>
+<tbody id="olog"></tbody></table></div>
+</section>
+</main>
+<footer><div class="wrap"><p>Ingredient prices and nutrient values come from the class spreadsheets “Trial and Error Method – Swine” and “Feed Formulation Sheet – Broiler”. A nutrient counts as met within 0.5% of the requirement. Crude fiber must stay under its limit.</p></div></footer>
+<script>
+const D={"swine":{"ing":[["Yellow Corn",25,3350,8.05,0.17,0.08,0.21,0.32,0.24,0.06,0.3,2.44],["Wheat, Hard",22.8,3200,12.7,0.09,0.16,0.29,0.43,0.31,0.14,0.47,2.6],["Cassava Meal",30,2800,1.8,0.12,0.03,0.03,0.02,0.03,0.01,0.03,3.3],["SBM US HP",29,2950,47.65,0.17,0.21,2.67,1.25,1.6,0.58,2.04,3.43],["Fish meal, Local Tuna 60%",69,3137,59.19,4.83,2.94,3.49,1.96,2.23,0.52,2.9,0.57],["Pork Meal, 50%",20,1820,50,8,4.2,1.94,0.77,1.08,0.22,2.07,1.7],["Rice Bran, D1",19.5,3000,12.14,0.15,0.22,0.4,0.4,0.31,0.11,0.53,5.27],["Copra meal",15.7,2850,21,0.22,0.1,0.22,0.35,0.31,0.09,0.63,8.76],["Wheat Pollard, soft",13.02,2674,15.41,0.19,0.37,0.48,0.41,0.51,0.17,0.5,8.63],["Coconut oil",173.6,8000,0,0,0,0,0,0,0,0,0],["Molasses",15,2330,2.9,0.8,0.02,0.01,0.01,0.01,0.01,0.04,8.8],["Sweet Whey Powder",57,3100,12,0.83,0.69,0.87,0.41,0.68,0.15,0.59,0],["Lactose Powder, 99.5%",65,3950,0.4,0.5,0.49,2.58,0.95,1.4,0.43,0,0],["Skimmilk Powder, dried",47,3220,33.5,1.25,0.95,2.41,1.15,1.9,0.42,1.63,0],["Limestone",3.8,0,0,38,0,0,0,0,0,0,0],["MDCP",45,0,0,16,18.9,0,0,0,0,0,0],["Vit. Premix",500,0,0,0,0,0,0,0,0,0,0],["Mineral Premix",100,0,0,0,0,0,0,0,0,0,0],["Refined Iodized Salt",9,0,0,0,0,0,0,0,0,0,0],["Mold Inhibitor",100,0,0,0,0,0,0,0,0,0,0],["Choline Cl 50%",35,0,0,0,0,0,0,0,0,0,0],["Emulsifier",500,0,0,0,0,0,0,0,0,0,0],["Enzyme",500,0,0,0,0,0,0,0,0,0,0],["Antioxidant",100,0,0,0,0,0,0,0,0,0,0],["Toxin binder",100,0,0,0,0,0,0,0,0,0,0],["L-lysine HCL",135,4050,74,0,0,78,0,0,0,0,0],["DL- Methionine",204,4200,58,0,0,0,99,0,0,0,0],["L-Threonine",130,4050,72,0,0,0,0,98,0,0,0],["L-Tryptophan",700,6300,0,0,0,0,0,0,99,0,0],["L-Valine",304,0,0,0,0,0,0,0,0,99,0]],"req":{"Starter":[3150,18,0.85,0.52,1.01,0.58,0.63,0.18,0.69,"\u003c5"],"Grower":[3000,16.5,0.75,0.5,0.83,0.47,0.52,0.15,0.56,"\u003c5.5"],"Finisher":[3000,14,0.75,0.45,0.66,0.39,0.43,0.12,0.45,"\u003c6.0"],"Gestating":[2850,14,1,0.5,0.46,0.33,0.38,0.09,0.31,"\u003c7"],"Lactating":[3000,16,1,0.5,0.71,0.35,0.45,0.13,0.6,"\u003c7"]},"presets":{"Grower (sample)":{"Yellow Corn":47.5,"SBM US HP":15.782,"Fish meal, Local Tuna 60%":0,"Pork Meal, 50%":0,"Rice Bran, D1":10,"Copra meal":10,"Wheat Pollard, soft":10,"Coconut oil":0.114,"Molasses":3,"Limestone":0.68,"MDCP":1.9,"Vit. Premix":0.1,"Mineral Premix":0.1,"Refined Iodized Salt":0.3,"Mold Inhibitor":0.05,"Choline Cl 50%":0.17,"Antioxidant":0.05,"L-lysine HCL":0.25,"L-Threonine":0.0404},"Finisher (sample)":{"Yellow Corn":45.2,"SBM US HP":7.811,"Rice Bran, D1":12.5,"Copra meal":13.5,"Wheat Pollard, soft":12.5,"Coconut oil":0.6299,"Molasses":4.2,"Limestone":0.78,"MDCP":1.635,"Vit. Premix":0.1,"Mineral Premix":0.1,"Refined Iodized Salt":0.3,"Mold Inhibitor":0.05,"Choline Cl 50%":0.17,"Antioxidant":0.05,"L-lysine HCL":0.275,"L-Threonine":0.049}},"keys":["ME, kcal/kg","CP, %","Ca, %","Avail. P, %","Dig. Lys, %","Dig. Met+Cys, %","Dig. Thr, %","Dig. Trp, %","Dig. Val, %","Crude fiber, %"]},"broiler":{"ing":[["Yellow Corn",25,3300,8.05,0.17,0.07,0.26,0.18,0.36,0.29,0.07,2.44],["Feed Wheat",22.8,3080,12.7,0.09,0.14,0.35,0.2,0.48,0.36,0.16,2.6],["Cassava Meal",30,2400,1.8,0.12,0.03,0.06,0.02,0.04,0.05,0.01,3.3],["SBM US HP",29,2500,47.65,0.17,0.07,3.06,0.69,1.42,1.86,0.64,3.43],["Fish meal, Local Tuna 60%",69,3838,59.19,4.83,2.94,4.52,1.66,2.23,2.51,0.62,0.57],["Pork Meal, 50%",20,2000,50,8,4.2,2.44,0.68,1.09,1.5,0.31,1.7],["Rice Bran, D1",19.5,2400,12.14,0.15,0.22,0.55,0.25,0.52,0.45,0.14,5.27],["Copra meal",15.7,1800,21,0.22,0.1,0.53,0.32,0.61,0.67,0.17,8.76],["Wheat Pollard, soft",13.02,2081,15.41,0.19,0.92,0.62,0.25,0.52,0.48,0.21,8.63],["Coconut oil",173.6,8600,0,0,0,0,0,0,0,0,0],["Molasses",15,1960,2.9,0.8,0.02,0.01,0.01,0.03,0.03,0.03,8.8],["Sweet Whey Powder",57,1910,12,0.83,0.64,0.96,0.19,0.46,0.76,0.17,0],["Lactose Powder, 99.5%",65,2880,0.4,0.5,0.49,2.8,0.67,1.06,1.66,0.53,0],["Skimmilk Powder, dried",47,2510,33.5,1.25,0.95,2.68,0.54,1.27,2.11,0.47,0],["Limestone, fine",3.8,0,0,38,0,0,0,0,0,0,0],["MDCP",45,0,0,16,18.9,0,0,0,0,0,0],["Vit. Premix",500,0,0,0,0,0,0,0,0,0,0],["Mineral Premix",100,0,0,0,0,0,0,0,0,0,0],["Refined Iodized Salt",9,0,0,0,0,0,0,0,0,0,0],["Mold Inhibitor",100,0,0,0,0,0,0,0,0,0,0],["Choline Cl 50%",35,0,0,0,0,0,0,0,0,0,0],["Emulsifier",500,0,0,0,0,0,0,0,0,0,0],["Toxin binder",100,0,0,0,0,0,0,0,0,0,0],["Antioxidant",100,0,0,0,0,0,0,0,0,0,0],["Enzyme",500,0,0,0,0,0,0,0,0,0,0],["L-lysine HCL",135,3625,74,0,0,78,0,0,0,0,0],["DL- Methionine",204,3600,58,0,0,0,99,99,0,0,0],["L-Threonine",130,3625,72,0,0,0,0,0,98,0,0],["L-Tryptophan",700,5880,0,0,0,0,0,0,0,99,0],["L-Valine",304,0,0,0,0,0,0,0,0,0,0]],"req":{"Chick Booster":[3000,21,0.87,0.46,1.32,0.5,0.98,0.86,0.2,"\u003c3.5"],"Starter":[3080,19,0.84,0.42,1.19,0.48,0.89,0.78,0.19,"\u003c4"],"Finisher":[3160,18,0.78,0.39,1.05,0.43,0.82,0.71,0.19,"\u003c4"]},"fixed":{"Vit. Premix":0.1,"Mineral Premix":0.1,"Refined Iodized Salt":0.35,"Mold Inhibitor":0.5,"Choline Cl 50%":0.12,"Emulsifier":0.05,"Toxin binder":0.5,"Antioxidant":0.05,"Enzyme":0.1},"keys":["ME, kcal/kg","CP, %","Ca, %","Avail. P, %","Lys, %","Met, %","Met+Cys, %","Thr, %","Trp, %","Crude fiber, %"]}};
+D.swine.fixed={"Vit. Premix":.1,"Mineral Premix":.1,"Refined Iodized Salt":.3,"Mold Inhibitor":.05,"Choline Cl 50%":.17,"Emulsifier":.05,"Enzyme":.1,"Antioxidant":.05,"Toxin binder":.05};
+const $=s=>document.querySelector(s);
+let sp="swine",amt={},pr={},t1;
+const cur=()=>D[sp];
+const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const f2=(v,d=2)=>Number(v).toFixed(d);
+
+function setup(){
+  const c=cur();
+  $("#stage").replaceChildren(...Object.keys(c.req).map(k=>{const o=el("option",k);o.value=k;return o}));
+  const tb=$("#tb");tb.replaceChildren();
+  amt={...c.fixed};pr={};
+  c.ing.forEach(r=>{
+    pr[r[0]]=r[1];
+    const tr=el("tr");tr.appendChild(el("th",r[0])).scope="row";
+    [["price","Price of "+r[0]+" in pesos per kg",r[1]],["amt",r[0]+", kilograms in batch",amt[r[0]]||""]].forEach(([k,lab,val])=>{
+      const td=el("td",null,"n"),i=el("input");
+      i.type="number";i.min="0";i.step="0.01";i.inputMode="decimal";i.value=val;i.setAttribute("aria-label",lab);
+      i.addEventListener("input",()=>{(k==="price"?pr:amt)[r[0]]=parseFloat(i.value)||0;update()});
+      td.appendChild(i);tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+  $("#src").textContent=sp==="swine"?"Swine values are digestible amino acids, from the trial-and-error method sheet.":"Broiler values are total amino acids, from the broiler formulation sheet. Premix amounts are pre-filled from the sheet.";
+  update();
+}
+function fill(){
+  [...$("#tb").rows].forEach((tr,n)=>{const r=cur().ing[n];tr.cells[2].firstChild.value=amt[r[0]]||""});
+}
+function update(){
+  const c=cur(),rq=c.req[$("#stage").value],t=Array(10).fill(0);
+  let tot=0,sap=0;
+  c.ing.forEach(r=>{const a=amt[r[0]]||0;tot+=a;sap+=a*(pr[r[0]]??r[1]);for(let i=0;i<10;i++)t[i]+=a*r[2+i]/100});
+  const k=tot?100/tot:0,nt=$("#nt");nt.replaceChildren();let met=0;
+  c.keys.forEach((name,i)=>{
+    const v=t[i]*k,lim=i===9,need=lim?parseFloat(String(rq[9]).replace(/[^\d.]/g,"")):rq[i];
+    let cls,txt;
+    if(!tot){cls="warn";txt="No data"}
+    else if(lim){if(v<need){cls="ok";txt="✓ Under limit";met++}else{cls="bad";txt="✕ Over by "+f2(v-need)}}
+    else if(v>=need*.995){cls="ok";txt="✓ Met";met++}
+    else{cls="warn";txt="▲ Short by "+f2(need-v,i?2:0)}
+    const tr=el("tr");tr.appendChild(el("th",name)).scope="row";
+    tr.appendChild(el("td",tot?f2(v,i?2:0):"–","n"));
+    tr.appendChild(el("td",(lim?"< ":"")+(i?need:need),"n"));
+    const td=el("td");td.appendChild(el("span",txt,"pill "+cls));tr.appendChild(td);nt.appendChild(tr);
+  });
+  $("#tot").textContent=f2(tot)+" kg";
+  $("#cpk").textContent="₱"+f2(tot?sap/tot:0);
+  $("#bc").textContent="₱"+f2(sap);
+  const off=Math.abs(tot-100)>.5;
+  clearTimeout(t1);
+  t1=setTimeout(()=>{$("#sum").textContent=!tot?"Add kilograms to see how the ration scores.":met+" of 10 nutrients on target. "+(off?"Batch is "+f2(tot)+" kg; adjust it to 100 kg.":"Batch is 100 kg.")},500);
+}
+document.querySelectorAll("[name=sp]").forEach(r=>r.addEventListener("change",()=>{sp=r.value;setup()}));
+$("#stage").addEventListener("change",update);
+$("#clear").addEventListener("click",()=>{amt={};fill();update();$("#sum").textContent="Amounts cleared."});
+$("#sample").addEventListener("click",()=>{
+  const p=cur().presets&&cur().presets[$("#stage").value+" (sample)"];
+  if(!p){$("#sum").textContent=sp==="swine"?"Sample rations exist for the swine Grower and Finisher stages.":"There is no sample ration for broilers yet. Type your own amounts.";return}
+  amt={...p};fill();update();
+});
+$("#big").addEventListener("click",e=>{const on=e.target.getAttribute("aria-pressed")!=="true";e.target.setAttribute("aria-pressed",on);document.documentElement.style.fontSize=on?"125%":""});
+
+/* ---- who is visiting ---- */
+const ua=navigator.userAgent;
+const V={};
+V.os=/Windows/.test(ua)?"Windows":/Android/.test(ua)?"Android":/iPhone|iPod/.test(ua)?"iOS":/iPad/.test(ua)?"iPadOS":/Macintosh|Mac OS X/.test(ua)?(navigator.maxTouchPoints>1?"iPadOS":"macOS"):/CrOS/.test(ua)?"ChromeOS":/Linux/.test(ua)?"Linux":"Unknown";
+V.browser=/Edg\//.test(ua)?"Edge":/OPR\/|Opera/.test(ua)?"Opera":/Firefox\/|FxiOS/.test(ua)?"Firefox":/SamsungBrowser/.test(ua)?"Samsung Internet":/Chrome\/|CriOS/.test(ua)?"Chrome":/Safari\//.test(ua)?"Safari":"Unknown";
+V.device=(V.os==="iPadOS"||/Tablet/.test(ua)||(/Android/.test(ua)&&!/Mobile/.test(ua)))?"Tablet":/Mobi|iPhone|Android/.test(ua)?"Phone":"Computer";
+V.lang=navigator.language||"unknown";
+V.tz=(Intl.DateTimeFormat().resolvedOptions().timeZone)||"unknown";
+let n=1;try{n=(+localStorage.getItem("an_visits")||0)+1;localStorage.setItem("an_visits",n)}catch(e){}
+const mm=q=>matchMedia(q).matches;
+const rows=[["Device",V.device],["Browser",V.browser],["System",V.os],["Language",V.lang],["Time zone",V.tz],["Screen",screen.width+" × "+screen.height],["Input",mm("(pointer:coarse)")?"Touch":"Mouse or keyboard"],["Color mode",mm("(prefers-color-scheme:dark)")?"Dark":"Light"],["Motion",mm("(prefers-reduced-motion:reduce)")?"Reduced":"Normal"],["Visit",n>1?"Visit "+n+" on this device":"First visit on this device"]];
+const info=$("#info");rows.forEach(([a,b])=>{info.appendChild(el("dt",a));info.appendChild(el("dd",b))});
+const art=V.device==="Computer"?"a computer":V.device==="Phone"?"a phone":"a tablet";
+$("#greet").textContent=(n>1?"Welcome back! ":"Welcome! ")+"You’re on "+art+" running "+V.os+", using "+V.browser+".";
+
+(async()=>{
+  try{
+    if(!window.claude||!claude.use)return;
+    const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+    if(!db)return;
+    let done=false;try{done=sessionStorage.getItem("an_logged")}catch(e){}
+    if(!done){
+      await db.collection("visits").add({t:Date.now(),device:V.device,browser:V.browser,os:V.os,lang:V.lang,tz:V.tz,returning:n>1});
+      try{sessionStorage.setItem("an_logged","1")}catch(e){}
+    }
+    if(user&&await user.isOwner()){
+      $("#owner").hidden=false;
+      db.collection("visits").onSnapshot(s=>{
+        const v=s.docs.map(d=>d.data()).filter(Boolean).sort((a,b)=>b.t-a.t);
+        const tally=k=>{const m={};v.forEach(x=>{m[x[k]]=(m[x[k]]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([a,b])=>a+" "+b).join(", ")||"None yet"};
+        const o=$("#osum");o.replaceChildren();
+        [["Total visits",String(v.length)],["Returning",String(v.filter(x=>x.returning).length)],["Devices",tally("device")],["Browsers",tally("browser")],["Systems",tally("os")],["Languages",tally("lang")],["Time zones",tally("tz")]].forEach(([a,b])=>{o.appendChild(el("dt",a));o.appendChild(el("dd",b))});
+        const lg=$("#olog");lg.replaceChildren();
+        v.slice(0,15).forEach(x=>{const tr=el("tr");[new Date(x.t).toLocaleString(),x.device,x.browser,x.os,x.lang,x.tz].forEach(c=>tr.appendChild(el("td",String(c==null?"":c))));lg.appendChild(tr)});
+      },()=>{});
+    }
+  }catch(e){}
+})();
+setup();
+</script>
+</body>
+</html>
